@@ -22,7 +22,7 @@ import java.util.Enumeration
 @Component
 class TokenExchangeFilter(
     private val authorizedClientServiceProvider: ObjectProvider<OAuth2AuthorizedClientService>,
-    @Value("\${spring.security.oauth2.client.provider.keycloak.issuer-uri:http://localhost:8080/realms/oneticket}") private val issuerUri: String,
+    @Value("\${spring.security.oauth2.client.provider.keycloak.token-uri:http://localhost:8080/realms/oneticket/protocol/openid-connect/token}") private val tokenUri: String,
     @Value("\${spring.security.oauth2.client.registration.keycloak.client-id:gateway}") private val clientId: String,
     @Value("\${spring.security.oauth2.client.registration.keycloak.client-secret:gateway-secret}") private val clientSecret: String
 ) : OncePerRequestFilter() {
@@ -84,7 +84,7 @@ class TokenExchangeFilter(
         }
 
         val response = restClient.post()
-            .uri("$issuerUri/protocol/openid-connect/token")
+            .uri(tokenUri)
             .contentType(MediaType.APPLICATION_FORM_URLENCODED)
             .body(form)
             .retrieve()

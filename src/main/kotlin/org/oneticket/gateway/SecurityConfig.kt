@@ -17,6 +17,13 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 import tools.jackson.databind.ObjectMapper
 import java.net.URI
 
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.security.web.csrf.*
+import org.springframework.util.StringUtils
+import java.util.function.Supplier
+
+
 @Configuration
 class SecurityConfig ( private val objectMapper: ObjectMapper){
 
@@ -25,6 +32,7 @@ class SecurityConfig ( private val objectMapper: ObjectMapper){
         http {
             cors { }                                   // origini esatte, vedi sotto
             csrf {
+                csrfTokenRequestHandler = SpaCsrfTokenRequestHandler()
                 csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse()
                 ignoringRequestMatchers("/api/v1/psp-events")   // webhook: niente cookie, si verifica la firma PSP
             }
@@ -87,5 +95,24 @@ class SecurityConfig ( private val objectMapper: ObjectMapper){
             allowedHeaders = listOf("*")
             allowCredentials = true                    // serve per il cookie di sessione
         })
+    }
+}
+
+private class SpaCsrfTokenRequestHandler : CsrfTokenRequestHandler {
+    private val plain: CsrfTokenRequestHandler = CsrfTokenRequestAttributeHandler()
+    private val xor: CsrfTokenRequestHandler = XorCsrfTokenRequestAttributeHandler()
+
+    override fun handle(request: HttpServletRequest, response: HttpServletResponse, csrfToken: Supplier<CsrfToken>) {
+        xor.handle(request, response, csrfToken)
+        csrfToken.get()
+    }
+
+    override fun resolveCsrfTokenValue(request: HttpServletRequest, csrfToken: CsrfToken): String? {
+        val headerValue = request.getHeader(csrfToken.headerName)
+        return if (StringUtils.hasText(headerValue)) {
+            plain.resolveCsrfTokenValue(request, csrfToken)
+        } else {
+            xor.resolveCsrfTokenValue(request, csrfToken)
+        }
     }
 }
