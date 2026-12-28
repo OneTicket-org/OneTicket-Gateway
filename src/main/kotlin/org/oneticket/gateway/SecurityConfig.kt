@@ -88,7 +88,7 @@ class SecurityConfig ( private val objectMapper: ObjectMapper){
     }
 
     @Bean
-    fun corsSource() = UrlBasedCorsConfigurationSource().apply {
+    fun corsConfigurationSource() = UrlBasedCorsConfigurationSource().apply {
         registerCorsConfiguration("/api/**", CorsConfiguration().apply {
             allowedOrigins = listOf("http://localhost:5173")
             allowedMethods = listOf("GET", "POST", "PUT", "PATCH", "DELETE")

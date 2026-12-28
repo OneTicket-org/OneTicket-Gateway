@@ -62,6 +62,11 @@ class TokenExchangeFilter(
                 if (name.equals(HttpHeaders.AUTHORIZATION, ignoreCase = true))
                     Collections.enumeration(listOf("Bearer $exchangedToken"))
                 else super.getHeaders(name)
+
+            override fun getHeaderNames(): Enumeration<String> = Collections.enumeration(
+                super.getHeaderNames().toList()
+                    .filterNot { it.equals(HttpHeaders.AUTHORIZATION, true) } + HttpHeaders.AUTHORIZATION
+            )
         }
         filterChain.doFilter(wrapped, response)
     }
